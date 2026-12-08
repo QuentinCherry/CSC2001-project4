@@ -27,6 +27,10 @@ public class Entity {
     public static final String OBSTACLE_KEY = "obstacle";
     public static final int OBSTACLE_ANIMATION_PERIOD_IDX = 0;
     public static final int OBSTACLE_NUM_PROPERTIES = 1;
+    public static final String DAM_KEY = "dam";
+    public static final int DAM_NUM_PROPERTIES = 0;
+    public static final String DIRT_KEY = "dirt";
+    public static final int DIRT_NUM_PROPERTIES = 0;
     public static final String DUDE_KEY = "dude";
     public static final int DUDE_ACTION_PERIOD_IDX = 0;
     public static final int DUDE_ANIMATION_PERIOD_IDX = 1;

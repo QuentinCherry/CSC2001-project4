@@ -62,12 +62,79 @@ public final class VirtualWorld extends PApplet {
         Point pressed = mouseToPoint();
         System.out.println("CLICK! " + pressed.x + ", " + pressed.y);
 
+        Entity dam = new Entity(EntityKind.DAM, "dam_" + pressed.x + "_" + pressed.y, pressed, imageStore.getImageList("dam"),
+                0,0,0,0,0,0);
+        /* fix this and add the rest of the parameters **/
+        //Entity fire = new Entity("1112", new Point(pressed.x, pressed.y), imageStore.getImageList("fire"), 5, 5,5);
         Optional<Entity> entityOptional = world.getOccupant(pressed);
-        if (entityOptional.isPresent()) {
-            Entity entity = entityOptional.get();
-            System.out.println(entity.getId() + ": " + entity.getKind() + " : " + entity.getHealth());
-        }
+        if(entityOptional.isPresent() && entityOptional.get().getKind() == EntityKind.OBSTACLE) {
+            this.world.removeEntityAt(pressed);
+            this.world.addEntity(dam);
 
+            Set<Point> visited = new HashSet<>();
+            if(blocked(getRiverStart(), visited)) {
+                System.out.println("blocked");
+                reduceWater(visited);
+            } else {
+                System.out.println("open");
+            }
+
+        } else if (entityOptional.isPresent() && !(entityOptional.get().getKind() == EntityKind.OBSTACLE) && !(entityOptional.get().getKind() == EntityKind.DIRT)) {
+            Entity entity = entityOptional.get();
+            System.out.println(entity.getId() + ": " + entity.getClass());
+            //this.world.addEntity(fire);
+        }
+    }
+
+    public Point getRiverStart() {
+        int startY = 0;
+        for(int i = 0; i < world.getRows(); i++) {
+            Optional<Entity> current = world.getOccupant(new Point(startY, i));
+            if(current.isPresent() && current.get().getKind() == EntityKind.OBSTACLE) {
+                startY = i;
+                Point start = new Point(0, startY);
+                return start;
+            }
+        }
+        throw new IllegalArgumentException("No river found");
+    }
+
+    public boolean blocked(Point p, Set<Point> visited) {
+        if(!world.withinBounds(p))
+            return true;
+        if(visited.contains(p))
+            return true;
+        Optional<Entity> entity = world.getOccupant(p);
+        boolean isWater = entity.isPresent() && entity.get().getKind() == EntityKind.OBSTACLE;
+        boolean isBridge = world.getBackgroundCell(new Point(p.x, p.y)).getId().equals("bridge");
+        if(!isWater && !isBridge)
+            return true;
+        if(p.x == world.getCols() - 1)
+            return false;
+        else {
+            visited.add(p);
+            if(!(blocked(new Point(p.x+1,p.y), visited) &&
+                    blocked(new Point(p.x-1,p.y), visited) &&
+                    blocked(new Point(p.x,p.y+1), visited) &&
+                    blocked(new Point(p.x,p.y-1), visited)))
+                return false;
+            return true;
+        }
+    }
+
+    public void reduceWater(Set<Point> visited) {
+        for(int i = 0; i < world.getCols(); i++) {
+            for(int j = 0; j < world.getRows(); j++) {
+                Point p = new Point(i,j);
+                Optional<Entity> entity = world.getOccupant(p);
+
+                if(entity.isPresent() && entity.get().getKind() == EntityKind.OBSTACLE && !visited.contains(p)) {
+                    world.removeEntity(scheduler, entity.get());
+                    world.addEntity(new Entity(EntityKind.DIRT,"dirt" + i + "_" + j, p, imageStore.getImageList("dirt"),
+                            0, 0,0,0,0,0));
+                }
+            }
+        }
     }
 
     public void scheduleActions(WorldModel world, EventScheduler scheduler, ImageStore imageStore) {
