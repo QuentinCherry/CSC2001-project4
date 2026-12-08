@@ -146,6 +146,15 @@ public final class WorldModel {
         }
     }
 
+    public static void parseDam(WorldModel world, String[] properties, Point pt, String id, ImageStore imageStore) {
+        if (properties.length == Dam.DAM_NUM_PROPERTIES) {
+            Entity entity = new Dam(id, pt, imageStore.getImageList(Dam.DAM_KEY));
+            world.tryAddEntity(entity);
+        }else{
+            throw new IllegalArgumentException(String.format("%s requires %d properties when parsing", Dam.DAM_KEY, Dam.DAM_NUM_PROPERTIES));
+        }
+    }
+
     public static void parseHouse(WorldModel world, String[] properties, Point pt, String id, ImageStore imageStore) {
         if (properties.length == House.HOUSE_NUM_PROPERTIES) {
             Entity entity = new House(id, pt, imageStore.getImageList(House.HOUSE_KEY));
@@ -192,6 +201,7 @@ public final class WorldModel {
 
             switch (key) {
                 case Obstacle.OBSTACLE_KEY -> parseObstacle(this, properties, pt, id, imageStore);
+                case Dam.DAM_KEY -> parseDam(this, properties, pt, id, imageStore);
                 case Dude.DUDE_KEY -> parseDude(this, properties, pt, id, imageStore);
                 case Fairy.FAIRY_KEY -> parseFairy(this, properties, pt, id, imageStore);
                 case House.HOUSE_KEY -> parseHouse(this, properties, pt, id, imageStore);

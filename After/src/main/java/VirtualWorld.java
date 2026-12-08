@@ -2,6 +2,9 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.*;
 
+import processing.core.PImage;
+import java.util.List;
+
 import processing.core.*;
 
 public final class VirtualWorld extends PApplet {
@@ -51,6 +54,7 @@ public final class VirtualWorld extends PApplet {
         this.scheduler = new EventScheduler();
         this.startTimeMillis = System.currentTimeMillis();
         this.scheduleActions(world, scheduler, imageStore);
+        //TODO: Sweep left side of screen to find river starting point
     }
 
     public void draw() {
@@ -69,13 +73,26 @@ public final class VirtualWorld extends PApplet {
     public void mousePressed() {
         Point pressed = mouseToPoint();
         System.out.println("CLICK! " + pressed.x + ", " + pressed.y);
-
+        
+        Dam dam = new Dam("1111", new Point(pressed.x, pressed.y), imageStore.getImageList(Dam.DAM_KEY));
+        Fire fire = new Fire("1112", new Point(pressed.x, pressed.y), imageStore.getImageList(Fire.FIRE_KEY), 5, 5,5);
         Optional<Entity> entityOptional = world.getOccupant(pressed);
-        if (entityOptional.isPresent()) {
+        if(entityOptional.isPresent() && entityOptional.orElse(null) instanceof Obstacle water) {
+            this.world.removeEntityAt(new Point(pressed.x, pressed.y));
+            this.world.addEntity(dam);
+        } else if (entityOptional.isPresent() && !(entityOptional.orElse(null) instanceof Obstacle water) && !(entityOptional.orElse(null) instanceof Dirt dirt)) {
             Entity entity = entityOptional.get();
             System.out.println(entity.getId() + ": " + entity.getClass());
+            this.world.addEntity(fire);
         }
+    }
 
+    public boolean blocked() {
+        Optional<Entity> current = 
+    }
+
+    public Optional<Entity> sweep() {
+        if()
     }
 
     public void scheduleActions(WorldModel world, EventScheduler scheduler, ImageStore imageStore) {
