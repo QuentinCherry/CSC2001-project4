@@ -53,6 +53,9 @@ public class Entity {
     public static final double TREE_ACTION_MIN = 1.000;
     public static final int TREE_HEALTH_MAX = 3;
     public static final int TREE_HEALTH_MIN = 1;
+    public static final int FIRE_SPREAD_TIME = 1;
+    public static final int FIRE_DEFAULT_HEALTH = 5;
+    public static final double FIRE_ANIMATION_PERIOD = 0.3;
 
     // Instance variables
     private final EntityKind kind;
@@ -65,7 +68,7 @@ public class Entity {
     private final double actionPeriod;
     private final double animationPeriod;
     private int health;
-    private final int healthLimit;
+    private int healthLimit;
 
     /**
      * Creates a new Entity.
@@ -378,9 +381,56 @@ public class Entity {
         }
     }
 
+    public void executeFireActivity(WorldModel world, ImageStore imageStore, EventScheduler scheduler){
+        health--;
+        if(health <= 0){
+            world.removeEntity(scheduler, this);
+        }
+        else if(health == healthLimit-2){
+            spreadFire(world,this.position,imageStore,scheduler);
+        }
+        scheduler.scheduleEvent(this, Action.createActivityAction(this, world, imageStore), this.actionPeriod);
+    }
+    private void spreadFire(WorldModel world, Point point, ImageStore imageStore, EventScheduler scheduler){
+        spreadFireHelper(world, new Point(point.x,point.y+1),imageStore,scheduler);
+        spreadFireHelper(world, new Point(point.x,point.y-1),imageStore,scheduler);
+        spreadFireHelper(world, new Point(point.x+1,point.y),imageStore,scheduler);
+        spreadFireHelper(world, new Point(point.x-1,point.y),imageStore,scheduler);
+    }
+    private void spreadFireHelper(WorldModel world, Point point,  ImageStore imageStore, EventScheduler scheduler){
+        int newHealth = getNewFireHealth(point,world);
+        if(newHealth != 0){
+            Entity fire = Entity.createFire("fire", point, FIRE_SPREAD_TIME, FIRE_ANIMATION_PERIOD, images, newHealth);
+            fire.healthLimit = newHealth;
+            if(world.getOccupant(point).isPresent()){
+                world.removeEntity(scheduler, world.getOccupant(point).get());
+            }
+            world.addEntity(fire);
+            fire.startFire(world, imageStore, scheduler);
+        }
+    }
+    private int getNewFireHealth(Point point, WorldModel world) {
+        if (world.getOccupant(point).isPresent()) {
+            Entity entity = world.getOccupant(point).get();
+            return switch (entity.kind) {
+                case FIRE -> 0;
+                case TREE -> health + 2;
+                case HOUSE -> health + 1;
+                case OBSTACLE -> 0;
+                case DIRT -> health;
+                default -> this.health;
+            };
+        }
+        return this.health;
+    }
+    public void startFire(WorldModel world, ImageStore imageStore, EventScheduler scheduler) {
+        scheduler.scheduleEvent(this, Action.createAnimationAction(this, 0), getAnimationPeriod());
+        executeFireActivity(world, imageStore, scheduler);
+    }
+
     public double getAnimationPeriod() {
         return switch (this.kind) {
-            case DUDE_FULL, DUDE_NOT_FULL, OBSTACLE, FAIRY, SAPLING, TREE -> this.animationPeriod;
+            case DUDE_FULL, DUDE_NOT_FULL, OBSTACLE, FAIRY, SAPLING, TREE, FIRE -> this.animationPeriod;
             default ->
                     throw new UnsupportedOperationException(String.format("getAnimationPeriod not supported for %s", this.kind));
         };
@@ -497,5 +547,19 @@ public class Entity {
      */
     public static Entity createDudeFull(String id, Point position, double actionPeriod, double animationPeriod, int resourceLimit, List<PImage> images) {
         return new Entity(EntityKind.DUDE_FULL, id, position, images, resourceLimit, 0, actionPeriod, animationPeriod, 0, 0);
+    }
+
+    /**
+     * Creates a new Fire Entity
+     * @param id The fire's ID
+     * @param position the position to spawn the fire
+     * @param actionPeriod the amount of time (seconds) the fire takes to spread
+     * @param animationPeriod the time (seconds) taken for each animation
+     * @param images Images to use for fire
+     * @param intensity How much health the fire should have
+     * @return a new Entity whose type is Fire
+     */
+    public static Entity createFire(String id, Point position, double actionPeriod, double animationPeriod, List<PImage> images, int intensity){
+        return new Entity(EntityKind.FIRE,id,position,images, 0, 0, actionPeriod, animationPeriod, intensity, intensity);
     }
 }
