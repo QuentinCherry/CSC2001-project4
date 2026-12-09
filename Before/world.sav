@@ -32,8 +32,8 @@ grass grass grass grass dirt_vert_left grass grass flowers grass grass grass gra
 flowers grass grass grass dirt_bot_right_up flowers flowers flowers flowers flowers flowers flowers flowers flowers flowers flowers grass grass grass grass flowers flowers grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass
 grass flowers flowers flowers dirt_vert_right grass grass grass grass grass grass grass grass grass grass flowers grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass
 grass grass grass grass bridge grass grass flowers grass grass flowers flowers flowers grass grass grass flowers flowers flowers grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass
-flowers grass grass grass bridge dirt flowers flowers flowers flowers flowers flowers flowers flowers flowers grass grass grass flowers grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass
-grass flowers flowers flowers dirt_vert_left flowers grass grass grass grass grass grass grass grass flowers flowers grass grass flowers flowers grass grass grass flowers grass grass grass grass grass grass grass grass grass flowers flowers flowers flowers flowers flowers flowers
+flowers grass grass grass bridge dirt flowers flowers flowers flowers flowers flowers flowers flowers flowers grass grass grass flowers flowers grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass
+grass flowers flowers flowers dirt_vert_left flowers grass grass grass grass grass grass grass grass flowers flowers grass grass grass flowers grass grass grass flowers grass grass grass grass grass grass grass grass grass flowers flowers flowers flowers flowers flowers flowers
 grass grass grass flowers dirt_vert_left grass grass grass grass grass grass grass grass grass grass grass flowers grass grass grass flowers flowers grass grass grass grass flowers grass grass grass flowers grass grass grass grass grass flowers flowers flowers flowers
 grass grass grass grass dirt_vert_left grass grass grass grass grass grass grass grass grass grass grass flowers grass grass grass grass flowers flowers grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass flowers flowers
 grass grass grass grass dirt_vert_left grass grass grass grass grass grass grass grass grass grass grass flowers flowers flowers grass grass grass flowers flowers grass grass grass grass grass grass grass grass grass grass grass grass grass grass grass flowers
@@ -93,6 +93,7 @@ obstacle  11 07 1.197
 obstacle  05 09 1.154
 obstacle  20 12 1.135
 obstacle  34 21 1.107
+obstacle  23 15 1.012
     dude  22 26 0.787 0.180 04
 obstacle  29 20 1.001
     tree  07 00 0.522 1.352 1
