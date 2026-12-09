@@ -82,7 +82,7 @@ public final class VirtualWorld extends PApplet {
             this.world.addEntity(dam);
 
             Set<Point> visited = new HashSet<>();
-            if(blocked(getRiverStart(), visited)) {
+            if(riverBlocked(visited)) {
                 System.out.println("blocked");
                 reduceWater(visited);
             } else {
@@ -94,19 +94,6 @@ public final class VirtualWorld extends PApplet {
             System.out.println(entity.getId() + ": " + entity.getClass());
             this.world.addEntity(fire);
         }
-    }
-
-    public Point getRiverStart() {
-        int startY = 0;
-        for(int i = 0; i < world.getNumRows(); i++) {
-            Optional<Entity> current = world.getOccupant(new Point(startY, i));
-            if(current.orElse(null) instanceof Obstacle water) {
-                startY = i;
-                Point start = new Point(0, startY);
-                return start;
-            }
-        }
-        throw new IllegalArgumentException("No river found");
     }
 
     public boolean blocked(Point p, Set<Point> visited) {
@@ -143,6 +130,15 @@ public final class VirtualWorld extends PApplet {
                 }
             }
         }
+    }
+
+    public boolean riverBlocked(Set<Point> visited) {
+        for (int y = 0; y < world.getNumRows(); y++) {
+            if (!blocked(new Point(0, y), visited)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public void scheduleActions(WorldModel world, EventScheduler scheduler, ImageStore imageStore) {
