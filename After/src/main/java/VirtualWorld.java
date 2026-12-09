@@ -75,9 +75,13 @@ public final class VirtualWorld extends PApplet {
         System.out.println("CLICK! " + pressed.x + ", " + pressed.y);
         
         Dam dam = new Dam("1111", new Point(pressed.x, pressed.y), imageStore.getImageList(Dam.DAM_KEY));
-        Fire fire = new Fire("1112", new Point(pressed.x, pressed.y), imageStore.getImageList(Fire.FIRE_KEY), 5, 5,5);
+        Fire fire = new Fire("1112", new Point(pressed.x, pressed.y), imageStore.getImageList(Fire.FIRE_KEY), Fire.FIRE_ACTION_PERIOD, Fire.FIRE_ANIMATION_PERIOD,Fire.FIRE_DEFAULT_HEALTH);
         Optional<Entity> entityOptional = world.getOccupant(pressed);
+
+
+
         if(entityOptional.isPresent() && entityOptional.orElse(null) instanceof Obstacle water) {
+            System.out.println(entityOptional.get().getId());
             this.world.removeEntityAt(pressed);
             this.world.addEntity(dam);
 
@@ -89,10 +93,14 @@ public final class VirtualWorld extends PApplet {
                 System.out.println("open");
             }
 
-        } else if (entityOptional.isPresent() && !(entityOptional.orElse(null) instanceof Obstacle water) && !(entityOptional.orElse(null) instanceof Dirt dirt)) {
-            Entity entity = entityOptional.get();
-            System.out.println(entity.getId() + ": " + entity.getClass());
+        } else if (!(entityOptional.orElse(null) instanceof Obstacle obstacle) && !(entityOptional.orElse(null) instanceof Dirt dirt)) {
+            if(entityOptional.isPresent()){
+                Entity entity = entityOptional.get();
+                System.out.println(entity.getId() + ": " + entity.getClass());
+                this.world.removeEntity(scheduler,entityOptional.get());
+            }
             this.world.addEntity(fire);
+            fire.startFire(world,imageStore,scheduler);
         }
     }
 
