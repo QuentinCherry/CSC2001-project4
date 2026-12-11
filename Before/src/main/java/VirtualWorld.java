@@ -61,7 +61,6 @@ public final class VirtualWorld extends PApplet {
     public void mousePressed() {
         Point pressed = mouseToPoint();
         System.out.println("CLICK! " + pressed.x + ", " + pressed.y);
-
         Entity dam = new Entity(EntityKind.DAM, "dam_" + pressed.x + "_" + pressed.y, pressed, imageStore.getImageList("dam"),
                 0,0,0,0,0,0);
         /* fix this and add the rest of the parameters **/
@@ -70,7 +69,6 @@ public final class VirtualWorld extends PApplet {
         if(entityOptional.isPresent() && entityOptional.get().getKind() == EntityKind.OBSTACLE) {
             this.world.removeEntityAt(pressed);
             this.world.addEntity(dam);
-
             Set<Point> visited = new HashSet<>();
             if(riverBlocked(visited)) {
                 System.out.println("blocked");
@@ -79,17 +77,19 @@ public final class VirtualWorld extends PApplet {
                 System.out.println("open");
             }
 
-        } else if (entityOptional.isPresent() && !(entityOptional.get().getKind() == EntityKind.OBSTACLE) && !(entityOptional.get().getKind() == EntityKind.DIRT)) {
+        } else if (entityOptional.isPresent() && !(entityOptional.get().getKind() == EntityKind.OBSTACLE) && !(entityOptional.get().getKind() == EntityKind.DIRT) && !(entityOptional.get().getKind() == EntityKind.DAM)) {
 
             Entity entity = entityOptional.get();
             System.out.println(entity.getId() + ": " + entity.getClass());
             world.removeEntity(scheduler,entity);
             this.world.addEntity(fire);
             fire.startFire(world, imageStore, scheduler);
+            fire.fireBurntTime=0;
         }
         else if(entityOptional.isEmpty()){
             this.world.addEntity(fire);
             fire.startFire(world, imageStore, scheduler);
+            fire.fireBurntTime=0;
         }
     }
 

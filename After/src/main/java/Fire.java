@@ -62,6 +62,7 @@ public class Fire extends ActiveAnimatedEntity {
                 case House house -> intensity = health + 1;
                 case Obstacle obstacle -> intensity = 0;
                 case Dirt dirt -> intensity = 0;
+                case Dam dam -> intensity = 0;
                 default -> {
                 }
             }

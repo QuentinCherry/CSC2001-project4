@@ -93,7 +93,7 @@ public final class VirtualWorld extends PApplet {
                 System.out.println("open");
             }
 
-        } else if (!(entityOptional.orElse(null) instanceof Obstacle obstacle) && !(entityOptional.orElse(null) instanceof Dirt dirt)) {
+        } else if (!(entityOptional.orElse(null) instanceof Obstacle obstacle) && !(entityOptional.orElse(null) instanceof Dirt dirt) && !(entityOptional.orElse(null) instanceof Dam dam1)) {
             if(entityOptional.isPresent()){
                 Entity entity = entityOptional.get();
                 System.out.println(entity.getId() + ": " + entity.getClass());
