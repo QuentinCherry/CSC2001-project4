@@ -386,7 +386,10 @@ public class Entity {
         health--;
         fireBurntTime++;
         if(health <= 0){
+            Entity dirt = new Entity(EntityKind.DIRT,"dirt", this.position, imageStore.getImageList("dirt"),
+                    0, 0,0,0,0,0);
             world.removeEntity(scheduler, this);
+            world.addEntity(dirt);
         }
         else if(fireBurntTime==FIRE_SPREAD_TIME){
             spreadFire(world,this.position,imageStore,scheduler);
